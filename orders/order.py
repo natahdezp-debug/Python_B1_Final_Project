@@ -8,16 +8,20 @@ class Order:
     self.products = []
 
   def add(self, product : Product):
-    #Write your code here
-    pass
+    self.products.append(product)
+
+  def rm(self, index : int):
+    self.products.remove(self.products[index])
 
   def calculateTotal(self) -> float:
-    #Write your code here
-    pass
+    result = 0
+    for product in self.products:
+      result += product.price
+    return result
   
   def show(self):    
-    print("Hello : "+self.customer.describe())
-    print("Was attended by : "+self.cashier.describe())
+    print("Hola: " + self.customer.describe())
+    print("Fue atendido por: " + self.cashier.describe())
     for product in self.products:
       print(product.describe())
-    print(f"Total price : {self.calculateTotal()}")
+    print(f"Precio total: {self.calculateTotal()}")

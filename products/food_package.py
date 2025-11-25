@@ -1,3 +1,4 @@
+from abc import ABC, abstractmethod
 #Write your code here
 
 class FoodPackage (ABC): 
@@ -8,20 +9,28 @@ class FoodPackage (ABC):
     def material(self) -> str:
         pass
     def describe(self):
-        return f"Empaque: {self.pack()} , Material: {self.material()}"    
+        return f"Empaque: {self.pack()}, Material: {self.material()}"    
     
-class Wrapping(FoodPackage):  
-  #Write your code here
-  pass
+class Wrapping(FoodPackage): 
+    def pack(self):
+      return "Envoltura de papel"
+    def material(self):
+      return "Aluminio"
 
 class Bottle(FoodPackage):  
-  #Write your code here
-  pass
+    def pack(self):
+      return "Botella"
+    def material(self):
+      return "Plastico"
       
-class Glass(FoodPackage):  
-  #Write your code here
-  pass
+class Glass(FoodPackage): 
+    def pack(self):
+      return "Vaso"
+    def material(self):
+      return "Cartón"
 
 class Box(FoodPackage):  
-  #Write your code here
-  pass
+    def pack(self):
+      return "Caja"
+    def material(self):
+      return "Cartón"
