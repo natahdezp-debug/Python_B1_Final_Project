@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from products.food_package import *
 #Write your code here
 
 class Product(ABC):
@@ -8,11 +9,12 @@ class Product(ABC):
       self.price = price     
     
     def describe(self):
-        return f"Product - Type: {self.type()}, Name: {self.name}, Id: {self.id} , Price: {self.price} , {self.foodPackage().describe()}."   
+        return f"Producto - Tipo: {self.type()}, Nombre: {self.name}, Id: {self.id}, Precio: {self.price}, {self.foodPackage().describe()}."   
     
     @abstractmethod
     def type(self) -> str:
         pass
+    
     @abstractmethod
     def foodPackage(self)->FoodPackage:
         pass  
@@ -20,19 +22,39 @@ class Product(ABC):
 class Hamburger(Product):
     def __init__(self,id:str,name:str,price:float):
         super().__init__(id,name,price)
+
     def type(self) -> str:
         return "Hamburguesa"
+    
     def foodPackage(self) -> FoodPackage:
         return Wrapping()
-        
+
 class Soda(Product):
-    #Write your code here
-    pass
+    def __init__(self,id:str,name:str,price:float):
+        super().__init__(id,name,price)
+
+    def type(self) -> str:
+        return "Soda"
+    
+    def foodPackage(self) -> FoodPackage:
+        return Glass()
 
 class Drink(Product):
-    #Write your code here
-    pass
+    def __init__(self,id:str,name:str,price:float):
+        super().__init__(id,name,price)
+
+    def type(self) -> str:
+        return "Bebida"
+    
+    def foodPackage(self) -> FoodPackage:
+        return Bottle()
 
 class HappyMeal(Product):
-    #Write your code here
-    pass
+    def __init__(self,id:str,name:str,price:float):
+        super().__init__(id,name,price)
+
+    def type(self) -> str:
+        return "Happy Meal"
+    
+    def foodPackage(self) -> FoodPackage:
+        return Box()
