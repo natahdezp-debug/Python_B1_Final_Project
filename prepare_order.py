@@ -101,11 +101,349 @@ f.	Agregar productos: Utilizar la instancia la clase 'Order', del paso c y llama
 
 
 """
-#Write your code here
+import sys
+from util import *
+from orders import *
 from users import *
+from products import *
+from pandas.errors import EmptyDataError
 
     
 class PrepareOrder:
  #Write your code here
- pass
+ #Cargamos todos los ficheros CSV para luego poder acceder directamente
+    class read_csv:
+        def cashiers_r_csv(self):
+            return CSVFileManager("data/cashiers.csv").read()
+        
+        def customers_r_csv(self):    
+            return CSVFileManager("data/customers.csv").read()
+        
+        def drinks_r_csv(self):
+            return CSVFileManager("data/drinks.csv").read()
+        
+        def hamburgers_r_csv(self):    
+            return CSVFileManager("data/hamburgers.csv").read()
+        
+        def happymeal_r_csv(self):
+            return CSVFileManager("data/happyMeal.csv").read()
+        
+        def sodas_r_csv(self):
+            return CSVFileManager("data/sodas.csv").read()
+    
+    class convert_csv:
+        def convert_cashiers(self):
+            read = PrepareOrder.read_csv()
+            cashier_read = read.cashiers_r_csv()
+            cashier_obj = CashierConverter().convert(cashier_read)
+            Converter.print(self,cashier_obj)
+            return cashier_obj   
+
+        def convert_customers(self):
+            read = PrepareOrder.read_csv()
+            customers_read = read.customers_r_csv()
+            customers_obj = CustomerConverter().convert(customers_read)
+            Converter.print(self,customers_obj)
+            return customers_obj
+        
+        def convert_drinks(self):
+            read = PrepareOrder.read_csv()
+            drinks_read = read.drinks_r_csv()
+            drinks_obj = ProductConverter().convert(drinks_read)
+            Converter.print(self,drinks_obj)
+            return drinks_obj
+        
+        def convert_hamburger(self):
+            read = PrepareOrder.read_csv()
+            hamburger_read = read.hamburgers_r_csv()
+            hamburger_obj = ProductConverter().convert(hamburger_read)
+            Converter.print(self,hamburger_obj)
+            return hamburger_obj
+        
+        def convert_happymeal(self):
+            read = PrepareOrder.read_csv()
+            happymeal_read = read.happymeal_r_csv()
+            happymeal_obj = ProductConverter().convert(happymeal_read)
+            Converter.print(self,happymeal_obj)
+            return happymeal_obj
+        
+        def convert_sodas(self):
+            read = PrepareOrder.read_csv()
+            sodas_read = read.sodas_r_csv()
+            sodas_obj = ProductConverter().convert(sodas_read)
+            Converter.print(self,sodas_obj)
+            return sodas_obj
+
+
+class Comanda():
+
+    def saludo():
+        print("¡Bienvenido a Python Burger’s !Sabor, rapidez y sonrisas te esperan ¿Listo para ordenar?")
+        data_in = input("Si deseas empezar el pedido, pulsa 's', si aún no deseas hacer la comanda, pulsa n' por favor")
+        if data_in.upper() == "S":
+            pass
+        elif data_in.upper() == "N":
+            print("Gracias por su visita")
+            sys.exit()
+
+
+    ''' En las siguientes funciones,que hay más lógica, he aplicado Excepciones para detectar errores y hacerlos
+    un poco más concretos.'''
+        
+
+    @staticmethod
+    def cajero_dni():
+
+        print("Hola, estos son los cajeros disponibles")
+        try:
+            df_cashiers = CSVFileManager("data/cashiers.csv").read()
+        except FileNotFoundError:
+            print("Ups! El archivo cashiers.csv no existe")
+            raise SystemExit("El archivo cashiers.csv no existe, finalizando programa")
+        except Exception:
+            print("Ups! Archivo encontrado pero parece que algo ha fallado")
+            raise SystemExit("Archivo encontrado pero parece que algo ha fallado")
+        
+        if df_cashiers.empty:
+            print ("Ups!El archivo cashiers.csv está vacío")
+            raise EmptyDataError ("El archivo cashiers.csv está vacío")
+        converter = CashierConverter()
+        cashier_list = converter.convert(df_cashiers)
+        converter.print(cashier_list)
+        
+        while True:
+            data_in = input("Teclea el DNI del cajero que deseas por favor")
+            for i in cashier_list:
+                if str(i.dni) == data_in:
+                    print(Cashier.describe(i))
+                    return i
+            print ("Ups! DNI no encontrado!")
+
+    @staticmethod 
+    def cliente_dni(cajero):
+        
+        try:
+            df_customer = CSVFileManager("data/customers.csv").read()
+        except FileNotFoundError:
+            print("Ups! El archivo customers.csv no existe")
+            raise SystemExit("El archivo customer.csv no existe, finalizando programa")
+        except Exception:
+            print("Ups! Archivo customers.csv encontrado pero parece que algo ha fallado")
+            raise SystemExit("Archivo encontrado customers.csv pero parece que algo ha fallado")
+
+        if df_customer.empty:
+            print ("Ups!El archivo cashiers.csv está vacío")
+            raise EmptyDataError ("El archivo cashiers.csv está vacío")
+
+        converter = CustomerConverter()
+        customer_list = converter.convert(df_customer)
+        '''Aquí no tiene mucho sentido mostrar a un cliente todos los datos de los otros clientes
+        Pero está en el enunciado y entiendo que es para ver que convertimos los ficheros y usamos fil_manager'''
+
+        converter.print(customer_list) 
+        while True:
+            data_in = input("Ahora introduce tu número de usuario que es tu DNI por favor")
+            
+            for i in customer_list:
+                if str(i.dni) == data_in:
+                    print(Customer.describe(i))
+                    print("Ahora...vamos a por lo que has venido!")
+                    return i
+            print("Ups! DNI no encontrado!")
+    
+class Pedir:
+     global texto_select
+    
+     texto_select = ("Para seleccionar un producto, pulsa 's'\nSi deseas ver más productos"
+         "pulsa 'c',\nSi quieres finalizar la comanda pulsa 'f'")
+                  
+     def mostrar_hamburguesas():
+         
+         '''Damos la opción de añadir en cada muestra de los productos, de manera que se pausa el programa
+          en cada tipo de producto, y así lo escogen al momento. Al finalizar todos los productos pueden
+           volver a verlos de nuevo por si se han dejado alguno ''' 
+         
+         print("Estas son nuestras hamburgesas")
+         try:
+            PrepareOrder().convert_csv().convert_hamburger()
+         except FileNotFoundError:
+            print("Ups! El archivo  no existe")
+            raise SystemExit("El archivo no existe, finalizando programa")
+             
+         data_in = input(texto_select)
+         # Los datos de entrada "data_in" los pasamos a mayúsculas todos cuando se condicionan 
+         # ya que luego los ID de menús son en mayúsculas
+         if data_in.upper() == "S":                         
+            data_in = input("Teclea el ID del producto por favor")
+            for i in PrepareOrder().convert_csv().convert_hamburger():
+                if i.id == data_in.upper():
+                    print("Seleccionado",i.id)
+                    Pedido.add(i)
+                    
+                    for i in Pedido.products:
+                        print(i.describe())
+
+                    ''' Aquí daremos la opción de seleccionar los productos vistos, ver los productos
+                    siguientes o finalizar la comanda, lo cuál los lleva a Pedir.show_comanda() para ver la 
+                    comanda
+                    
+                    En función de la opción escogida, les lleva a la siguiente función de mostrar/escoger productos.
+                    
+                    En las demás funciones de mostrar_producto() será lo mismo que en la de mostrar_hamburguesas'''
+
+                    data_in = input("Si quieres seleccionar otra hamburguesa, pulsa 's'\n" \
+                    "Si quieres ver más productos presiona 'c'\nSi quieres finalizar la comanda pulsa 'f'")
+                    
+                    if data_in.upper() == "S":
+                        return Pedir.mostrar_hamburguesas()
+                        
+                    elif data_in.upper() == "C":
+                        return Pedir.mostrar_HappyMeal()
+                        
+                    elif data_in.upper() == "F":
+                        return Pedir.show_comanda()
+                        
+            print("Producto no encontrado o fuera de carta")
+            return Pedir.mostrar_hamburguesas()
+            
+         elif data_in.upper() == "C":
+             return Pedir.mostrar_HappyMeal()
+         elif data_in.upper() == "F":
+             return Pedir.show_comanda()
+             
+         else:
+             return Pedir.mostrar_hamburguesas()
+               
+     def mostrar_HappyMeal():
+         print("Los divertidos happyMeal")
+         try:
+            PrepareOrder().convert_csv().convert_happymeal()
+         except FileNotFoundError:
+            print("Ups! El archivo no existe")
+            raise SystemExit("El archivo no existe, finalizando programa")
+         data_in = input(texto_select)
+         
+         if data_in.upper() == "S":
+            data_in = input("Teclea el ID del producto por favor")
+            for i in PrepareOrder().convert_csv().convert_happymeal():
+                if i.id == data_in.upper():
+                    print("seleccionado",i.id)
+                    Pedido.add(i)
+                    for i in Pedido.products:
+                        print(i.describe())
+                    data_in = input("Si quieres seleccionar otro happymeal, pulsa 's'\n" \
+                    "Si quieres ver más productos pulsa 'c'\nSi quieres finalizar la comanda pulsa 'f'")
+                    if data_in.upper() == "S":
+                        return Pedir.mostrar_HappyMeal()
+                    elif data_in.upper() == "C":
+                        return Pedir.mostrar_drinks()
+                    elif data_in.upper() == "F":
+                        return Pedir.show_comanda()
+                        
+            print("Producto no encontrado o fuera de carta")
+            return Pedir.mostrar_HappyMeal()
+
+         elif data_in.upper() == "C":
+             return Pedir.mostrar_drinks()
+         elif data_in.upper() == "F":
+             return Pedir.show_comanda()
+             
+         
+     def mostrar_drinks():
+         print("Tienes sed? Surtido de bebidas sin gas")
+         try:
+            PrepareOrder().convert_csv().convert_drinks()
+         except FileNotFoundError:
+            print("Ups! El archivo no existe")
+            raise SystemExit("El archivo no existe, finalizando programa")
+         
+         data_in = input(texto_select)
+
+         if data_in.upper() == "S":
+            data_in = input("Teclea el ID del producto por favor")
+            for i in PrepareOrder().convert_csv().convert_drinks():
+                if i.id == data_in.upper():
+                    print("seleccionado",i.id)
+                    Pedido.add(i)
+
+                    for i in Pedido.products:
+                        print(i.describe())
+                    data_in = input("Si quieres seleccionar otra bebida, pulsa 's'\n" \
+                    "Si quieres ver más productos pulsa 'c'\nSi quieres finalizar la comanda pulsa 'f'")
+                    if data_in.upper() == "S":
+                        return Pedir.mostrar_drinks()
+                    elif data_in.upper() == "C":
+                        return Pedir.mostrar_sodas()
+                    elif data_in.upper() == "F":
+                        return Pedir.show_comanda()
+                        
+            print("Producto no encontrado o fuera de carta") 
+            return Pedir.mostrar_drinks()
+
+         elif data_in.upper() == "C":
+             return Pedir.mostrar_sodas()
+         elif data_in.upper() == "F":
+             return Pedir.show_comanda()
+             
+
+    
+     def mostrar_sodas():
+         print("Pon un poco de gas en tu día")
+         try:
+            PrepareOrder().convert_csv().convert_sodas()
+         except FileNotFoundError:
+            print("Ups! El archivo no existe")
+            raise SystemExit("El archivo no existe, finalizando programa")
+         
+         data_in = input(texto_select)
+
+         if data_in.upper() == "S":
+            data_in = input("Teclea el ID del producto por favor")
+            for i in PrepareOrder().convert_csv().convert_sodas():
+                if i.id == data_in.upper():
+                    print("seleccionado",i.id)
+                    Pedido.add(i)
+                    
+                    for i in Pedido.products:
+                        print(i.describe())
+                    data_in = input("Si quieres seleccionar otra soda, pulsa 's'\n" \
+                    "Si quieres volver a ver todos los productos pulsa 'c'\nSi quieres finalizar la comanda pulsa 'f'")
+                    if data_in.upper() == "S":
+                        return Pedir.mostrar_soda()
+                    elif data_in.upper() == "C":
+                        return Pedir.mostrar_hamburguesas()
+                    elif data_in.upper() == "F":
+                        return Pedir.show_comanda()
+                        
+            
+         elif data_in.upper() == "C":
+             return Pedir.mostrar_hamburguesas()
+         elif data_in.upper() == "F":
+             return Pedir.show_comanda()
+             
+
+    
+     def show_comanda():
+         
+         Pedido.show()
+         #CSVFileManager.write()
+
+
+
+Comanda.saludo()
+
+cajero = Comanda.cajero_dni()
+
+cliente = Comanda.cliente_dni(cajero)
+
+Pedido = Order(cajero, cliente) 
+
+Pedir.mostrar_hamburguesas()
+
+
+
+
+
+
+
 

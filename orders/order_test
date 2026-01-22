@@ -1,0 +1,10 @@
+from users import *
+from products import *
+from order import *
+
+products1 = [{"id":"H1","name":"Mc Bacon","price":10.8},{"id":"B1","name":"Te","price":1.0}]
+
+def test_calculaTetotal(self):
+
+    assert Order.calculateTotal(products1) == 11.8, "Resultado de suma erróneo, debe ser 11.8"
+

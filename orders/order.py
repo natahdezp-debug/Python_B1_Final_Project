@@ -1,6 +1,7 @@
 from users import *
 from products import *
 
+
 class Order:
   def __init__(self, cashier:Cashier, customer:Customer):
     self.cashier = cashier
@@ -9,15 +10,21 @@ class Order:
 
   def add(self, product : Product):
     #Write your code here
-    pass
+    self.products.append(product)
 
   def calculateTotal(self) -> float:
     #Write your code here
-    pass
+    suma = 0
+    for i in self.products:
+      suma += i.price
+    return f"{round(suma,2)}"
+       
   
   def show(self):    
     print("Hello : "+self.customer.describe())
     print("Was attended by : "+self.cashier.describe())
     for product in self.products:
       print(product.describe())
-    print(f"Total price : {self.calculateTotal()}")
+    print(f"Precio total: {self.calculateTotal()}€")
+    print("Gracias por su visita")
+   
